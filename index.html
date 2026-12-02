@@ -240,9 +240,15 @@ function holeStep(){return nextHole<300?300:nextHole<900?900:nextHole<1800?1800:
 let state='menu',mode='endless',rnd,bodies,cur,nxt,aimX=200,cool=0,score,shown,maxTier,combo,comboT,maxCombo,parts,rings,floaters,shake,t=0,danger=0,uid=0,dropped,discovered,flash;
 function pickTier(){if(dropped<2)return 0;const h=Math.min(1,dropped/60),x=rnd(),w=[.27-.08*h,.27-.04*h,.21+.03*h,.15+.04*h,.10+.05*h];let a=0;for(let i=0;i<5;i++){a+=w[i];if(x<a)return i}return 4}
 /* --- Bot-Schutz: nur echte Berührungen/Tasten zählen; der Eingabe-Rhythmus wird mit dem Ergebnis geprüft --- */
-let botGuard;function gReset(){botGuard={n:0,un:0,ts:[]}}gReset();
+let botGuard;function gReset(){botGuard={n:0,un:0,ts:[],mv:0,down:null,nc:0,bc:0,hd:[]}}gReset();
+/* Maus-/Tasten-Bots auf dem eigenen Rechner: Klicks ohne Mausweg und mit extrem kurzem Drücken (< 20 ms) sind typisch für Bot-Programme */
+function gDown(e){if(!e.isTrusted)return;botGuard.down={t:performance.now(),k:e.pointerType||'key',m:botGuard.mv};botGuard.mv=0}
+function gMove(e){if(e.isTrusted&&e.pointerType==='mouse')botGuard.mv++}
+function gUp(e){const d=botGuard.down;if(!d||!e.isTrusted)return;botGuard.down=null;const dur=performance.now()-d.t;if(botGuard.hd.length<300)botGuard.hd.push(Math.round(dur));if(d.k==='mouse'||d.k==='key'){botGuard.nc++;if(dur<20&&(d.k==='key'||d.m<=1))botGuard.bc++}}
+addEventListener('pointerdown',gDown,true);addEventListener('pointermove',gMove,true);addEventListener('pointerup',gUp,true);
+addEventListener('keydown',e=>{if(!e.repeat&&['Space','Enter','ArrowDown','ArrowUp'].includes(e.code))gDown(e)},true);addEventListener('keyup',gUp,true);
 function gOk(e){if(!e||e.isTrusted===false){botGuard.un++;return false}botGuard.n++;botGuard.ts.push(performance.now());if(botGuard.ts.length>300)botGuard.ts.shift();return true}
-function gMeta(){const d=[];for(let i=1;i<botGuard.ts.length;i++)d.push(botGuard.ts[i]-botGuard.ts[i-1]);const m=d.length?d.reduce((a,b)=>a+b,0)/d.length:0,sd=d.length?Math.sqrt(d.reduce((a,b)=>a+(b-m)*(b-m),0)/d.length):0;return{n:botGuard.n,un:botGuard.un,wd:navigator.webdriver===true,cv:m?Math.round(sd/m*1000)/1000:0,min:d.length?Math.round(Math.min(...d)):0}}
+function gMeta(){const d=[];for(let i=1;i<botGuard.ts.length;i++)d.push(botGuard.ts[i]-botGuard.ts[i-1]);const m=d.length?d.reduce((a,b)=>a+b,0)/d.length:0,sd=d.length?Math.sqrt(d.reduce((a,b)=>a+(b-m)*(b-m),0)/d.length):0;const hs=botGuard.hd.slice().sort((a,b)=>a-b);return{nc:botGuard.nc,bc:botGuard.bc,hmed:hs.length?hs[hs.length>>1]:0,n:botGuard.n,un:botGuard.un,wd:navigator.webdriver===true,cv:m?Math.round(sd/m*1000)/1000:0,min:d.length?Math.round(Math.min(...d)):0}}
 let ticket=null;
 function getTicket(){ticket=sbFetch('rpc/start_round',{method:'POST',body:JSON.stringify({p_game:'merge'})}).then(r=>r.json()).catch(()=>null)}
 function start(md){
