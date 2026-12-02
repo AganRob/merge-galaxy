@@ -206,7 +206,7 @@ async function submitScore(sc,daily){
   $('rank').textContent='Wird eingetragen …';
   try{const tk=await ticket;ticket=null;if(!tk)throw new Error('kein Ticket');
     const n=await (await sbFetch('rpc/submit_score',{method:'POST',body:JSON.stringify({p_ticket:tk,p_name:pname,p_score:sc,p_daily:!!daily,p_day:dayKey})})).json();
-    $('rank').textContent=n>0?'🏆 Platz '+n+(daily?' in der Tages-Challenge':' weltweit'):'✅ In der Bestenliste eingetragen';
+    $('rank').textContent=n>0?'🏆 Platz '+n+(daily?' in der Tages-Challenge':' weltweit'):'Ergebnis konnte nicht eingetragen werden';
   }catch(e){$('rank').textContent='Bestenliste gerade nicht erreichbar'}
 }
 
