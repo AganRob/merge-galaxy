@@ -107,8 +107,8 @@ const cv=$('c'),ctx=cv.getContext('2d');
 const VW=400,VH=720;
 const L=22,R=378,TOP=128,BOT=632,LINE=190,DROPY=96;
 let DPR,CW,CH,S,OX,OY;
-function resize(){DPR=Math.min(devicePixelRatio||1,2);CW=innerWidth;CH=innerHeight;cv.width=CW*DPR;cv.height=CH*DPR;S=Math.min(CW/VW,CH/VH);OX=(CW-VW*S)/2;OY=(CH-VH*S)/2}
-addEventListener('resize',resize);resize();
+function resize(){DPR=Math.min(devicePixelRatio||1,2);CW=cv.clientWidth||innerWidth;CH=cv.clientHeight||innerHeight;cv.width=CW*DPR;cv.height=CH*DPR;S=Math.min(CW/VW,CH/VH);OX=(CW-VW*S)/2;OY=(CH-VH*S)/2}
+addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,200));resize();
 
 const store={get(k,d){try{const v=localStorage.getItem('mg_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('mg_'+k,JSON.stringify(v))}catch(e){}}};
 const today=new Date(),dayKey=today.getFullYear()*10000+(today.getMonth()+1)*100+today.getDate();
@@ -372,7 +372,7 @@ function draw(){
 }
 
 let last=performance.now();
-function loop(now){const dt=Math.min(.033,(now-last)/1000);last=now;if(state==='play')update(dt);else t+=dt;draw();requestAnimationFrame(loop)}
+function loop(now){if((cv.clientWidth&&cv.clientWidth!==CW)||(cv.clientHeight&&cv.clientHeight!==CH))resize();const dt=Math.min(.033,(now-last)/1000);last=now;if(state==='play')update(dt);else t+=dt;draw();requestAnimationFrame(loop)}
 
 /* Menü-Hintergrund: ein paar Planeten im Glas */
 function idle(){rnd=mulberry32(7);bodies=[];parts=[];rings=[];floaters=[];score=0;shown=0;maxTier=0;combo=0;danger=0;cur=0;nxt=1;
