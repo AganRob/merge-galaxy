@@ -22,6 +22,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .card{width:min(380px,100%);background:var(--card);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.14);border-radius:24px;padding:24px 22px 22px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.5)}
 h1{font:clamp(38px,11vw,50px)/1 Bungee,sans-serif;margin:0 0 8px;color:var(--sun);text-shadow:0 5px 0 var(--pink)}
 .sub{opacity:.85;margin:0 0 16px}
+.free{margin:-6px 0 14px;font-weight:800;font-size:14px;color:var(--sea)}
 .big{font:60px/1 Bungee,sans-serif;margin:4px 0}
 .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
 button{font:800 17px Rubik,sans-serif;border:0;border-radius:16px;min-height:52px;padding:0 18px;cursor:pointer;color:#20102a;background:var(--sun);box-shadow:0 5px 0 #c99a12;flex:1 1 140px;transition:transform .08s}
@@ -68,11 +69,12 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
   <div id="beatBanner" class="banner" style="display:none"></div>
   <h1>MERGE GALAXY</h1>
   <p class="sub">Lass Planeten fallen. Zwei gleiche verschmelzen zum nächstgrößeren. Schaffst du die Sonne?</p>
+  <p class="free">Gratis · Keine Werbung · Kein Download</p>
   <div class="stats"><div><b id="mBest">0</b><span>Rekord</span></div><div><b id="mFound">0/11</b><span>Entdeckt</span></div><div><b id="mDaily">–</b><span>Heute</span></div></div>
   <label class="namebox"><span>Dein Spielername (für die Bestenliste)</span><input id="name" maxlength="16" placeholder="Name eingeben" autocomplete="nickname" enterkeyhint="go" spellcheck="false"></label>
   <div class="row"><button id="bPlay">Spielen</button><button class="alt" id="bDaily">Tages-Challenge</button></div>
   <div class="row"><button class="ghost" id="bLb">🏆 Bestenliste</button></div>
-  <p class="hint">Ziehen zum Zielen, loslassen zum Fallenlassen<br>PC: Maus oder ← → und Leertaste</p>
+  <p class="hint">Ziehen zum Zielen, loslassen zum Fallenlassen – du hast nur wenige Sekunden!<br>PC: Maus oder ← → und Leertaste</p>
 </div></div>
 
 <div class="ov hide" id="pmenu"><div class="card">
@@ -161,23 +163,27 @@ function fusionSound(t,combo,nova){
   }catch(e){}
 }
 function buzz(ms){try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
-/* Hintergrundmusik: Dm – Bb – F – C, ruhig und spacig */
-const PROG=[[50,53,57,62],[46,50,53,58],[41,45,48,53],[48,52,55,60]],STEP=.3;const mf=m=>440*2**((m-69)/12);
-let mstep=0,mnext=0,mstarted=false;
-function musicInit(){const a=getAC();if(!a||mstarted)return;mstarted=true;master=a.createGain();master.gain.value=musicOn?.32:0;master.connect(a.destination);musBus=a.createGain();musBus.connect(master);
-  delay=a.createDelay(2);const fb=a.createGain(),lp=a.createBiquadFilter();delay.delayTime.value=STEP*3;fb.gain.value=.42;lp.type='lowpass';lp.frequency.value=1700;delay.connect(lp);lp.connect(fb);fb.connect(delay);lp.connect(master);
-  mnext=a.currentTime+.1;setInterval(sched,40)}
-function voice(type,m,t0,att,dur,vol,cut,wet=.5){const a=ac,o=a.createOscillator(),f=a.createBiquadFilter(),g=a.createGain();o.type=type;o.frequency.value=mf(m);f.type='lowpass';f.frequency.value=cut;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+att);g.gain.exponentialRampToValueAtTime(.0001,t0+att+dur);o.connect(f);f.connect(g);g.connect(musBus);const s=a.createGain();s.gain.value=wet;g.connect(s);s.connect(delay);o.start(t0);o.stop(t0+att+dur+.05)}
-const ARP=[0,2,1,3,2,1,3,2];
-function sched(){if(!ac||ac.state!=='running')return;while(mnext<ac.currentTime+.2){const s=mstep,t0=mnext,ch=PROG[Math.floor(s/8)%4],p=s%8;
-  if(p===0)for(const n of ch){voice('sawtooth',n,t0,1,1.6,.016,650);voice('triangle',n+12,t0,1.2,1.5,.014,1300)}
-  if(state==='play'){if(p===0||p===4)voice('sine',ch[0]-12,t0,.02,.5,.14,380,0);voice('triangle',ch[ARP[p]]+12,t0,.005,.26,.045,2400,.7)}
-  if(Math.random()<.18)voice('sine',ch[Math.floor(Math.random()*4)]+24,t0+STEP*.5,.01,.8,.022,5000,.9);
-  mnext+=STEP;mstep++}}
+/* Hintergrundmusik: produzierter, verspielter Track (music.mp3) mit Marimba und Glöckchen, läuft nahtlos in Schleife.
+   Im Menü gedämpft, beim Spielen voller Klang. */
+const mf=m=>440*2**((m-69)/12);
+const LOOP_LEN=16*4*60/94, MUSV=.18; // 16 Takte bei 94 BPM; Lautstärke der Musik
+let mnext=0,mstarted=false,mfilter=null,msrc=null;
+function musicInit(){const a=getAC();if(!a||mstarted)return;mstarted=true;
+  master=a.createGain();master.gain.value=.0001;master.connect(a.destination);
+  mfilter=a.createBiquadFilter();mfilter.type='lowpass';mfilter.frequency.value=1500;mfilter.connect(master);
+  fetch('music.mp3').then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()})
+    .then(b=>new Promise((res,rej)=>a.decodeAudioData(b,res,rej)))
+    .then(buf=>{const d=buf.getChannelData(0);let i=0;while(i<d.length&&Math.abs(d[i])<.002)i++;
+      let la=i/buf.sampleRate+LOOP_LEN;if(la+LOOP_LEN>buf.duration)la=Math.max(0,buf.duration-LOOP_LEN);
+      const src=a.createBufferSource();src.buffer=buf;src.loop=true;src.loopStart=la;src.loopEnd=la+LOOP_LEN;src.connect(mfilter);
+      const t=a.currentTime+.05;master.gain.setValueAtTime(.0001,t);master.gain.exponentialRampToValueAtTime(musicOn?MUSV:.0001,t+2);src.start(t);msrc=src})
+    .catch(()=>{});
+  setInterval(()=>{if(!mfilter||!ac)return;mfilter.frequency.setTargetAtTime(state==='play'?16000:1500,ac.currentTime,.25)},200)}
+window.__music=()=>({src:!!msrc,loopStart:msrc&&msrc.loopStart,loopEnd:msrc&&msrc.loopEnd,dur:msrc&&msrc.buffer.duration,gain:master&&master.gain.value,cut:mfilter&&mfilter.frequency.value});
 ['pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>musicInit(),{capture:true}));
 function updIcons(){$('mute').textContent=muted?'🔇':'🔊';$('mus').style.opacity=musicOn?1:.45;$('mus').textContent=musicOn?'🎵':'🔈'}updIcons();
 $('mute').addEventListener('click',e=>{e.stopPropagation();muted=!muted;store.set('mute',muted);updIcons()});
-$('mus').addEventListener('click',e=>{e.stopPropagation();musicInit();musicOn=!musicOn;store.set('music',musicOn);updIcons();if(master&&ac)master.gain.setTargetAtTime(musicOn?.32:0,ac.currentTime,.1)});
+$('mus').addEventListener('click',e=>{e.stopPropagation();musicInit();musicOn=!musicOn;store.set('music',musicOn);updIcons();if(master&&ac)master.gain.setTargetAtTime(musicOn?MUSV:0,ac.currentTime,.1)});
 
 
 /* --- Online-Bestenliste (Supabase) --- */
@@ -223,13 +229,14 @@ function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a
 const stars=Array.from({length:120},()=>({x:Math.random(),y:Math.random(),z:.3+Math.random()*.7,s:Math.random()*1.6+.4}));
 
 /* --- Spielzustand --- */
+let dropT=3,dropMax=3,lastTick=9;
 let state='menu',mode='endless',rnd,bodies,cur,nxt,aimX=200,cool=0,score,shown,maxTier,combo,comboT,maxCombo,parts,rings,floaters,shake,t=0,danger=0,uid=0,dropped,discovered,flash;
 function pickTier(){if(dropped<2)return 0;const h=Math.min(1,dropped/60),x=rnd(),w=[.27-.08*h,.27-.04*h,.21+.03*h,.15+.04*h,.10+.05*h];let a=0;for(let i=0;i<5;i++){a+=w[i];if(x<a)return i}return 4}
 function start(md){
   if(needName())return;nameIn.blur();
   mode=md;rnd=md==='daily'?mulberry32(dayKey*7919):mulberry32((Math.random()*2**31)|0);
   bodies=[];parts=[];rings=[];floaters=[];score=0;shown=0;maxTier=0;combo=0;comboT=0;maxCombo=0;shake=0;danger=0;dropped=0;cool=0;flash=0;discovered=new Set([0]);
-  cur=pickTier();dropped++;nxt=pickTier();aimX=200;state='play';
+  cur=pickTier();dropped++;nxt=pickTier();aimX=200;state='play';dropMax=3;dropT=dropMax;lastTick=9;
   for(const id of ['menu','over','pmenu','lbov'])$(id).classList.add('hide');$('pause').style.display='';
   tone(520,.12,'triangle',.12,1.5);
 }
@@ -237,7 +244,7 @@ function drop(){
   if(state!=='play'||cool>0)return;
   const r=T[cur].r,x=Math.min(R-r,Math.max(L+r,aimX));
   bodies.push({id:uid++,x,y:DROPY,px:x,py:DROPY-2,r,t:cur,age:0,pop:0,blink:Math.random()*4});
-  cur=nxt;dropped++;nxt=pickTier();cool=.5;tone(300,.07,'square',.04,.7);
+  cur=nxt;dropped++;nxt=pickTier();cool=.5;dropMax=3;dropT=dropMax;lastTick=9;tone(300,.07,'square',.04,.7);
 }
 function merge(a,b){
   const nt=a.t+1,x=(a.x+b.x)/2,y=(a.y+b.y)/2;
@@ -280,6 +287,7 @@ function physics(dt){
 }
 function update(dt){
   t+=dt;cool=Math.max(0,cool-dt);
+  if(state==='play'&&cool<=0){dropT-=dt;const sec=Math.ceil(dropT);if(sec<=3&&sec<lastTick&&dropT>0){lastTick=sec;tone(sec===1?1040:820,.06,'square',.05)}if(dropT<=0){held=false;drop()}}
   if(comboT>0){comboT-=dt;if(comboT<=0)combo=0}
   physics(dt);
   let over=false;
@@ -344,7 +352,11 @@ function draw(){
     // Zielhilfe und aktueller Planet
     const r=T[cur].r,x=Math.min(R-r,Math.max(L+r,aimX));
     if(cool<=0){ctx.strokeStyle='rgba(255,255,255,.18)';ctx.setLineDash([3,9]);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,DROPY+r);ctx.lineTo(x,BOT);ctx.stroke();ctx.setLineDash([]);
-      drawBody(x,DROPY,r,cur,'happy',1,0)}
+      const fr=Math.max(0,dropT/dropMax),low=dropT<1.6,jit=low?Math.sin(t*60)*1.5:0;
+      drawBody(x+jit,DROPY,r,cur,low?'scared':'happy',1,0);
+      ctx.lineCap='round';ctx.lineWidth=5;ctx.strokeStyle='rgba(255,255,255,.15)';ctx.beginPath();ctx.arc(x,DROPY,r+9,0,6.283);ctx.stroke();
+      ctx.strokeStyle=low?'#ff3d8b':'#ffd23f';ctx.beginPath();ctx.arc(x,DROPY,r+9,-Math.PI/2,-Math.PI/2+fr*6.283);ctx.stroke();
+      ctx.textAlign='center';ctx.font='16px Bungee, sans-serif';ctx.lineWidth=4;ctx.strokeStyle='rgba(20,6,58,.9)';const tx=x+(x>300?-(r+26):(r+26));ctx.strokeText(Math.ceil(dropT),tx,DROPY+6);ctx.fillStyle=low?'#ff3d8b':'#fdf6ea';ctx.fillText(Math.ceil(dropT),tx,DROPY+6)}
   }
   for(const b of bodies)drawBody(b.x,b.y,b.r,b.t,danger>0&&b.y-b.r<LINE+30?'scared':'happy',b.blink,b.pop);
   for(const r of rings){ctx.strokeStyle=rgba(r.c,r.life*.7);ctx.lineWidth=4*r.life;ctx.beginPath();ctx.arc(r.x,r.y,r.r,0,6.283);ctx.stroke()}
