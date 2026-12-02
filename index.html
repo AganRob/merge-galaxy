@@ -405,9 +405,9 @@ function draw(){
   ctx.globalAlpha=1;
   // Kopfzeile: Punkte, Rekord, Nächster
   if(state!=='menu'){
-    ctx.textAlign='left';ctx.fillStyle='rgba(253,246,234,.7)';ctx.font='700 12px Rubik, sans-serif';ctx.fillText('PUNKTE',L,30+18);
-    ctx.fillStyle='#fff';ctx.font='34px Bungee, sans-serif';ctx.fillText(Math.round(shown),L,30+52);
-    ctx.fillStyle=score>best&&best>0?'#ffd23f':'rgba(253,246,234,.7)';ctx.font='700 12px Rubik, sans-serif';ctx.fillText(score>best&&best>0?'NEUER REKORD!':'Rekord '+Math.max(best,score),L,30+70);
+    ctx.textAlign='center';ctx.fillStyle='rgba(253,246,234,.7)';ctx.font='700 11px Rubik, sans-serif';ctx.fillText('PUNKTE',200,22);
+    ctx.fillStyle='#fff';ctx.font='30px Bungee, sans-serif';ctx.fillText(Math.round(shown),200,52);
+    ctx.fillStyle=score>best&&best>0?'#ffd23f':'rgba(253,246,234,.7)';ctx.font='700 11px Rubik, sans-serif';ctx.fillText(score>best&&best>0?'NEUER REKORD!':'Rekord '+Math.max(best,score),200,68);
     ctx.textAlign='center';ctx.fillStyle='rgba(255,255,255,.1)';ctx.beginPath();ctx.arc(R-28,62,28,0,6.283);ctx.fill();
     drawBody(R-28,62,Math.min(20,T[nxt].r),nxt,'happy',1,0);
     ctx.fillStyle='rgba(253,246,234,.7)';ctx.font='700 11px Rubik, sans-serif';ctx.fillText('NÄCHSTER',R-28,104);
@@ -416,7 +416,7 @@ function draw(){
     if(fever>0){ctx.strokeStyle=feverT>0?'hsl('+((t*240)%360)+',95%,62%)':'#ff3d8b';ctx.beginPath();ctx.arc(R-28,62,33,-Math.PI/2,-Math.PI/2+fever*6.283);ctx.stroke()}
     if(fever>.85&&feverT<=0){ctx.strokeStyle='rgba(255,61,139,'+(.3+.3*Math.sin(t*12))+')';ctx.lineWidth=9;ctx.beginPath();ctx.arc(R-28,62,33,0,6.283);ctx.stroke()}
     if(feverT>0){const p=1+.08*Math.sin(t*14);ctx.save();ctx.globalAlpha=.85;ctx.translate(200,LINE+30);ctx.scale(p,p);ctx.font='16px Bungee, sans-serif';ctx.lineWidth=4;ctx.strokeStyle='rgba(20,6,58,.9)';ctx.strokeText('⚡ RAUSCH x2 · '+Math.ceil(feverT),0,0);ctx.fillStyle='hsl('+((t*240)%360)+',95%,70%)';ctx.fillText('⚡ RAUSCH x2 · '+Math.ceil(feverT),0,0);ctx.restore()}
-    if(combo>1){ctx.fillStyle='#ff3d8b';ctx.font='18px Bungee, sans-serif';ctx.fillText('COMBO x'+combo,190,70)}
+    if(combo>1){ctx.fillStyle='#ff3d8b';ctx.font='18px Bungee, sans-serif';ctx.fillText('COMBO x'+combo,200,116)}
     // Schwarzes Loch
     if(holes===0&&state==='play'){const {x:hx,y:hy,r:hr}=HB,fr=Math.max(0,Math.min(1,(score-lastHole)/(nextHole-lastHole)));ctx.fillStyle='rgba(255,255,255,.08)';ctx.beginPath();ctx.arc(hx,hy,hr,0,6.283);ctx.fill();
       ctx.lineWidth=4;ctx.lineCap='round';ctx.strokeStyle='rgba(180,130,255,.75)';ctx.beginPath();ctx.arc(hx,hy,hr-2,-Math.PI/2,-Math.PI/2+fr*6.283);ctx.stroke();ctx.globalAlpha=.45;ctx.font='18px sans-serif';ctx.fillText('🕳️',hx,hy+6);ctx.globalAlpha=1}
@@ -426,8 +426,8 @@ function draw(){
       ctx.fillStyle='#ff3d8b';ctx.beginPath();ctx.arc(hx+hr*.75,hy-hr*.75,9,0,6.283);ctx.fill();ctx.fillStyle='#fff';ctx.font='12px Bungee, sans-serif';ctx.fillText(holes,hx+hr*.75,hy-hr*.75+4.5)}
     // Live-Jagd
     if(chase.length&&chaseK>=0){const txt=chaseK>0?'🎯 #'+chaseK+' '+short(chase[chaseK-1].n)+' · '+chase[chaseK-1].s:'👑 Du bist auf Platz 1';
-      ctx.font='700 13px Rubik, sans-serif';const w=Math.min(176,ctx.measureText(txt).width+22);ctx.fillStyle=chaseK>0?'rgba(255,255,255,.12)':'rgba(255,210,63,.25)';ctx.beginPath();ctx.roundRect(200-w/2,10,w,24,12);ctx.fill();
-      ctx.fillStyle=chaseK>0?'#fdf6ea':'#ffd23f';ctx.fillText(txt,200,27,w-12)}
+      ctx.font='700 10px Rubik, sans-serif';const w=Math.min(118,ctx.measureText(txt).width+14);ctx.fillStyle=chaseK>0?'rgba(255,255,255,.12)':'rgba(255,210,63,.25)';ctx.beginPath();ctx.roundRect(L-10,56,w,18,9);ctx.fill();
+      ctx.textAlign='left';ctx.fillStyle=chaseK>0?'#fdf6ea':'#ffd23f';ctx.fillText(txt,L-3,68.5,w-14);ctx.textAlign='center'}
   }
   // Entdeckungskette
   const n=T.length,CR=R-54,sp=(CR-L)/n;
