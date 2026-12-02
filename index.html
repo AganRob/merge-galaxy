@@ -6,8 +6,7 @@
 <meta name="theme-color" content="#170a3a">
 <script defer src="https://cloud.umami.is/script.js" data-website-id="88d8b045-123d-47a3-a514-23446ede846b"></script>
 <title>Merge Galaxy</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
+<style>/* Schriften liegen lokal (keine Verbindung zu Google) */@font-face{font-family:Bungee;src:url(/fonts/bungee.woff) format('woff');font-display:swap}@font-face{font-family:Rubik;src:url(/fonts/rubik.woff) format('woff');font-weight:300 900;font-display:swap}</style>
 <style>
 /* VOICE: verspielt, knallig, "nur noch eine Runde" – Arcade im Weltall
    IDEA: ein Glas voller Planeten, die mit Gesichtern zu immer größeren Himmelskörpern verschmelzen
@@ -72,7 +71,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
   <p class="sub">Lass Planeten fallen. Zwei gleiche verschmelzen zum nächstgrößeren. Schaffst du die Sonne?</p>
   <p class="free">Gratis · Keine Werbung · Kein Download</p>
   <div class="stats"><div><b id="mBest">0</b><span>Rekord</span></div><div><b id="mFound">0/11</b><span>Entdeckt</span></div><div><b id="mDaily">–</b><span>Heute</span></div></div>
-  <label class="namebox"><span>Dein Spielername (für die Bestenliste)</span><input id="name" maxlength="16" placeholder="Name eingeben" autocomplete="nickname" enterkeyhint="go" spellcheck="false"></label>
+  <label class="namebox"><span>Dein Spielername (wird öffentlich in der Bestenliste gezeigt – nimm lieber einen Spitznamen)</span><input id="name" maxlength="16" placeholder="Name eingeben" autocomplete="nickname" enterkeyhint="go" spellcheck="false"></label>
   <div class="row"><button id="bPlay">Spielen</button><button class="alt" id="bDaily">Tages-Challenge</button></div>
   <div class="row"><button class="ghost" id="bLb">🏆 Bestenliste</button></div>
   <p class="hint">Ziehen zum Zielen, loslassen zum Fallenlassen – du hast nur wenige Sekunden!<br>⚡ Verschmelzen füllt den Rausch-Ring: voll = doppelte Punkte<br>🕳️ Schwarze Löcher verdienen und störende Planeten verschlucken<br>PC: Maus oder ← → und Leertaste</p>
