@@ -60,6 +60,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 /* Layout-Check: Karten nie unter den Eck-Knöpfen, auch auf kleinen Handys */
 .ov{overflow:auto;padding-top:calc(64px + env(safe-area-inset-top));padding-bottom:calc(68px + env(safe-area-inset-bottom))}
 #home{min-height:44px}
+.btnlink{display:flex;align-items:center;justify-content:center;flex:1 1 140px;min-height:52px;padding:0 18px;border-radius:16px;background:rgba(255,255,255,.1);color:var(--ink);font:800 17px Rubik,sans-serif;text-decoration:none}
+.btnlink:focus-visible{outline:3px solid #fff;outline-offset:3px}
 </style>
 </head>
 <body>
@@ -76,13 +78,14 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
   <div class="stats"><div><b id="mBest">0</b><span>Rekord</span></div><div><b id="mFound">0/11</b><span>Entdeckt</span></div><div><b id="mDaily">–</b><span>Heute</span></div></div>
   <label class="namebox"><span>Dein Spielername (wird öffentlich in der Bestenliste gezeigt – nimm lieber einen Spitznamen)</span><input id="name" maxlength="16" placeholder="Name eingeben" autocomplete="nickname" enterkeyhint="go" spellcheck="false"></label>
   <div class="row"><button id="bPlay">Spielen</button><button class="alt" id="bDaily">Tages-Challenge</button></div>
-  <div class="row"><button class="ghost" id="bLb">🏆 Bestenliste</button></div>
+  <div class="row"><button class="ghost" id="bLb">🏆 Bestenliste</button><a class="btnlink" href="https://aganrob.github.io/">🏠 Alle Spiele</a></div>
   <p class="hint">Ziehen zum Zielen, loslassen zum Fallenlassen – du hast nur wenige Sekunden!<br>⚡ Verschmelzen füllt den Rausch-Ring: voll = doppelte Punkte<br>🕳️ Schwarze Löcher verdienen und störende Planeten verschlucken<br>PC: Maus oder ← → und Leertaste</p>
 </div></div>
 
 <div class="ov hide" id="pmenu"><div class="card">
   <h1 style="font-size:40px">PAUSE</h1>
   <div class="row"><button id="bResume">Weiter</button><button class="ghost" id="bQuit">Aufgeben</button></div>
+  <div class="row"><a class="btnlink" href="https://aganrob.github.io/">🏠 Alle Spiele</a></div>
 </div></div>
 
 <div class="ov hide" id="over"><div class="card">
@@ -94,7 +97,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
   <div class="stats"><div><b id="oBest">0</b><span>Rekord</span></div><div><b id="oBig">–</b><span>Größter</span></div><div><b id="oCombo">0</b><span>Max-Combo</span></div></div>
   <div class="row"><button id="bRetry">Nochmal</button><button class="alt" id="bShare">Ergebnis teilen</button></div>
   <div class="row"><button class="ghost" id="bChal">Freund herausfordern</button><button class="ghost" id="bLb2">🏆 Bestenliste</button></div>
-  <div class="row"><button class="ghost" id="bHome">Menü</button></div>
+  <div class="row"><button class="ghost" id="bHome">Menü</button><a class="btnlink" href="https://aganrob.github.io/">🏠 Alle Spiele</a></div>
   <textarea id="copybox" readonly></textarea>
 </div></div>
 <div class="ov hide" id="lbov"><div class="card">
