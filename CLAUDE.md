@@ -16,5 +16,4 @@ Ergebnis kurz als Ampel melden. Rote Punkte vor dem Veröffentlichen beheben ode
 - Videos nur im Hochformat (Shorts/TikTok), kein Querformat.
 - Neue Spiele: Bestenliste nur über `start_round`/`submit_score` (Supabase-Projekt „merge-galaxy“), eigene Tabelle + Zweig in `submit_score`, Bot-Schutz, Umami-Tracking, Karte + Top-Spieler auf der Startseite.
 - Nie etwas Kostenpflichtiges machen oder auslösen (keine Upgrades, kein Guthaben, keine bezahlten Renders/Dienste) – bei Bezahlschranke anhalten und den Nutzer informieren (Wunsch vom 03.12.2026).
-- Keine Test-Kopien der Spiele (test.html o. Ä.) anlegen – für Tests und Videos immer das normale Spiel benutzen (Wunsch vom 03.12.2026).
 - Antworten auf Deutsch, einfach erklärt.
