@@ -57,6 +57,9 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #mus{right:calc(64px + env(safe-area-inset-right))}
 #pause{left:calc(12px + env(safe-area-inset-left))}
 @media (prefers-reduced-motion:reduce){.ov,#toast{transition:none}}
+/* Layout-Check: Karten nie unter den Eck-Knöpfen, auch auf kleinen Handys */
+.ov{overflow:auto;padding-top:calc(64px + env(safe-area-inset-top));padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+#home{min-height:44px}
 </style>
 </head>
 <body>
