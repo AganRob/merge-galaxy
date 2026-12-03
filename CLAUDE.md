@@ -6,7 +6,7 @@ Bevor eine Änderung an Startseite oder Spielen veröffentlicht (gepusht) wird �
 1. **Sicherheitscheck**: Skill `sicherheitscheck-spiele` ausführen (Datenbank-Rechte, Rundenticket/`submit_score`, Bot-Schutz `botGuard`, keine `window.*`-Spielzugänge, Spielcode in `(()=>{ … })();`, Namen nur per `textContent`, keine geheimen Schlüssel).
 2. **Rechtscheck**: Skill `rechtscheck-spiele` ausführen (Impressum/Datenschutz verlinkt, keine Google Fonts oder andere Fremd-Dienste ohne Grund, Umami nur mit `data-domains="aganrob.github.io"`, Hinweis beim Spielernamen, Lizenzen von Musik/Schriften).
 
-3. **Layoutcheck**: Skill `layoutcheck-spiele` ausführen (nichts überlappt, Schriftgrößen passen, Texte nicht abgeschnitten, Icons/Emojis richtig, Tippflächen groß genug – auf Handy, Tablet und PC).
+3. **Layoutcheck**: Skill `layoutcheck` ausführen – für die ganze Webseite und alle Spiele (nichts überlappt, Schriftgrößen passen, Texte nicht abgeschnitten, Icons/Emojis richtig, Tippflächen groß genug – auf Handy, Tablet und PC).
 
 Ergebnis kurz als Ampel melden. Rote Punkte vor dem Veröffentlichen beheben oder den Nutzer fragen.
 
